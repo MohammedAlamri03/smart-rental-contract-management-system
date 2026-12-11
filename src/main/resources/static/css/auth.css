@@ -1,0 +1,22 @@
+/* ===== LOGIN, REGISTER AND THE PUBLIC WELCOME PAGE ===== */
+
+.auth-page { min-height: calc(100vh - 65px); display: grid; place-items: center; padding: 30px 16px; }
+.auth-card { width: min(420px, 100%); display: grid; gap: 14px; padding: 30px; }
+.auth-card h1 { font-size: 24px; }
+.auth-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: var(--primary-soft); color: var(--primary); }
+.auth-icon svg { width: 24px; height: 24px; }
+.btn.big { height: 46px; font-size: 15px; }
+.auth-switch { text-align: center; color: var(--muted); }
+
+/* Welcome page (visitors) */
+.hero { text-align: center; padding: 56px 24px; display: grid; justify-items: center; gap: 12px; }
+.hero h1 { font-size: 32px; max-width: 640px; }
+.hero p { max-width: 560px; font-size: 16px; }
+.hero-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.features { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.feature { display: grid; gap: 8px; align-content: start; }
+@media (max-width: 900px) { .features { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .features { grid-template-columns: 1fr; } .hero h1 { font-size: 24px; } }
+
+/* The log out button sits in a small form in the top bar */
+.topbar-end form { display: contents; }

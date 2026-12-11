@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{btn.rentOut}, 'rent')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('properties')}"></header>
+
+<main class="page narrow">
+    <a class="back" href="javascript:history.back()"><svg><use href="#i-back"/></svg><span th:text="#{btn.back}">Back</span></a>
+
+    <div class="page-head">
+        <div>
+            <h1 th:text="#{btn.rentOut}">Rent out a unit</h1>
+            <p class="muted" th:text="#{rent.subtitle}">One form: the tenant, the contract and the payments are created together.</p>
+        </div>
+    </div>
+
+    <!--
+        ONE form for: unit + tenant + rent.
+        th:object="${form}" = RentalForm.   th:field="*{fullName}" = form.fullName
+        enctype="multipart/form-data" = needed to upload the contract file.
+    -->
+    <form class="card rent-form" method="post" th:action="@{/rent}" th:object="${form}" enctype="multipart/form-data">
+
+        <p class="alert" th:if="${error}" th:text="${error}">Error</p>
+
+        <!-- ===== 1. UNIT ===== -->
+        <h2 class="step"><span>1</span><th:block th:text="#{rent.step1}">Which unit?</th:block></h2>
+        <label class="field">
+            <select th:field="*{unitId}" id="unit" required>
+                <option value="" th:text="#{rent.chooseUnit}">Choose a unit...</option>
+                <optgroup th:each="p : ${properties}" th:label="${p.name}" th:unless="${p.units.isEmpty()}">
+                    <option th:each="u : ${p.units}" th:value="${u.id}" th:data-rent="${u.monthlyRent}"
+                            th:text="${(p.building ? u.unitNumber : p.name) + (u.occupied ? ' — ' + #messages.msg('rented') : '')}">Apt 101</option>
+                </optgroup>
+            </select>
+        </label>
+
+        <!-- ===== 2. TENANT ===== -->
+        <h2 class="step"><span>2</span><th:block th:text="#{rent.step2}">Who is renting?</th:block></h2>
+        <div class="switch">
+            <label><input type="radio" th:field="*{tenantMode}" value="new"><span th:text="#{rent.newTenant}">New tenant</span></label>
+            <label><input type="radio" th:field="*{tenantMode}" value="existing"><span th:text="#{rent.existingTenant}">Existing tenant</span></label>
+        </div>
+
+        <div class="form-grid" id="newTenant">
+            <label class="field full"><span th:text="#{field.tenantName}">Full name</span><input th:field="*{fullName}" maxlength="80"></label>
+            <label class="field"><span th:text="#{field.phone}">Phone</span><input th:field="*{phone}" type="tel" maxlength="20"></label>
+            <label class="field"><span th:text="#{field.idNumber}">ID number</span><input th:field="*{idNumber}" maxlength="30"></label>
+            <label class="field full"><span th:text="#{field.email} + ' ' + #{optional}">Email</span><input th:field="*{email}" type="email" maxlength="80"></label>
+        </div>
+
+        <label class="field" id="existingTenant">
+            <select th:field="*{tenantId}">
+                <option value="" th:text="#{rent.chooseTenant}">Choose a tenant...</option>
+                <option th:each="t : ${tenants}" th:value="${t.id}" th:text="${t.fullName} + ' · ' + ${t.phone}">Salim</option>
+            </select>
+        </label>
+
+        <!-- ===== 3. RENT AND PERIOD ===== -->
+        <h2 class="step"><span>3</span><th:block th:text="#{rent.step3}">Rent and period</th:block></h2>
+        <div class="form-grid">
+            <label class="field"><span th:text="#{field.rent}">Monthly rent</span>
+                <input th:field="*{monthlyRent}" id="rent" type="number" min="1" step="0.001" required></label>
+            <label class="field"><span th:text="#{field.frequency}">Tenant pays</span>
+                <select th:field="*{paymentFrequency}">
+                    <option th:each="f : ${frequencies}" th:value="${f}" th:text="#{freq.__${f}__}">Monthly</option>
+                </select></label>
+            <label class="field"><span th:text="#{field.start}">Start</span><input th:field="*{startDate}" id="start" type="date" required></label>
+            <label class="field"><span th:text="#{field.end}">End</span><input th:field="*{endDate}" id="end" type="date" required></label>
+            <label class="field"><span th:text="#{field.deposit} + ' ' + #{optional}">Deposit</span>
+                <input th:field="*{securityDeposit}" type="number" min="0" step="0.001"></label>
+            <label class="field"><span th:text="#{field.document} + ' ' + #{optional}">Contract file</span>
+                <input name="document" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+        </div>
+
+        <div class="form-end">
+            <a class="btn" href="javascript:history.back()" th:text="#{btn.cancel}">Cancel</a>
+            <button class="btn btn-primary"><svg><use href="#i-check"/></svg><span th:text="#{btn.rentOutShort}">Rent out</span></button>
+        </div>
+    </form>
+</main>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+<script th:src="@{/js/rent.js}"></script>
+</body>
+</html>

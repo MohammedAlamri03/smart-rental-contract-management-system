@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{auth.register}, 'auth')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('login')}"></header>
+
+<main class="auth-page">
+    <form class="card auth-card" method="post" th:action="@{/register}">
+        <span class="auth-icon"><svg><use href="#i-user"/></svg></span>
+        <h1 th:text="#{auth.register}">Create an account</h1>
+        <p class="muted" th:text="#{auth.registerText}">For landlords. Your data is visible only to you.</p>
+
+        <p class="alert" th:if="${error}" th:text="${error}">Error</p>
+
+        <!-- The account is saved in PostgreSQL (table "landlords"). The password is saved as a BCrypt hash. -->
+        <label class="field"><span th:text="#{auth.username}">Username</span>
+            <input name="username" th:value="${username}" required maxlength="30" pattern="[a-zA-Z0-9_.]{3,30}" dir="ltr" autocomplete="username">
+            <small class="muted" th:text="#{auth.usernameHelp}">3-30 English letters or numbers</small></label>
+        <label class="field"><span th:text="#{field.email}">Email</span>
+            <input name="email" type="email" th:value="${email}" required maxlength="100" dir="ltr" autocomplete="email" placeholder="name@example.com"></label>
+        <label class="field"><span th:text="#{field.phone}">Phone</span>
+            <input name="phone" type="tel" th:value="${phone}" required maxlength="20" pattern="\+?[0-9 ]{7,20}" dir="ltr" autocomplete="tel" placeholder="+968 9123 4567"></label>
+        <label class="field"><span th:text="#{auth.password}">Password</span>
+            <input name="password" type="password" required minlength="6" dir="ltr" autocomplete="new-password"></label>
+        <label class="field"><span th:text="#{auth.confirm}">Confirm password</span>
+            <input name="confirm" type="password" required minlength="6" dir="ltr" autocomplete="new-password"></label>
+
+        <button class="btn btn-primary big" th:text="#{auth.register}">Create account</button>
+        <p class="auth-switch"><span th:text="#{auth.haveAccount}">Have an account?</span>
+            <a class="link" th:href="@{/login}" th:text="#{auth.login}">Log in</a></p>
+    </form>
+</main>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

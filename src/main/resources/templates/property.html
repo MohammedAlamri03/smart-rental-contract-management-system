@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${property.name}, 'properties')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('properties')}"></header>
+
+<main class="page">
+    <a class="back" th:href="@{/properties}"><svg><use href="#i-back"/></svg><span th:text="#{nav.properties}">Properties</span></a>
+
+    <!-- ========== PHOTO (only when there is one) ========== -->
+    <img th:if="${property.hasPhoto}" class="property-banner" th:alt="${property.name}"
+         th:src="@{/properties/{id}/photo(id=${property.id}, v=${property.photoFile})}">
+
+    <!-- ========== PROPERTY TITLE + ACTIONS ========== -->
+    <div class="page-head">
+        <div>
+            <small class="muted" th:text="#{type.__${property.type}__}">Building</small>
+            <h1 th:text="${property.name}">Al Khuwair Tower</h1>
+            <p class="muted" th:text="${property.address} + ' · ' + ${property.city}">Al Khuwair · Muscat</p>
+        </div>
+        <div class="head-actions">
+            <!-- Edit: data-* values fill the form (app.js) -->
+            <button class="btn" th:data-dialog="${property.building} ? 'buildingDialog' : 'singleDialog'"
+                    th:data-id="${property.id}" th:data-name="${property.name}" th:data-address="${property.address}"
+                    th:data-city="${property.city}" th:data-type="${property.type}"
+                    th:data-monthly-rent="${property.building} ? '' : ${property.mainUnit.monthlyRent}">
+                <svg><use href="#i-edit"/></svg><span th:text="#{btn.edit}">Edit</span>
+            </button>
+            <form method="post" th:action="@{/properties/{id}/delete(id=${property.id})}" th:data-confirm="#{confirm.delete(${property.name})}">
+                <button class="btn btn-danger-soft"><svg><use href="#i-trash"/></svg><span th:text="#{btn.delete}">Delete</span></button>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         BUILDING: table of units. For each unit: who rents it, the rent, until when.
+         c = the contract running today for this unit (null = vacant)
+         ===================================================================== -->
+    <section class="card table-card" th:if="${property.building}">
+        <div class="card-head padded">
+            <div>
+                <h2 th:text="#{units.title}">Units</h2>
+                <p class="muted small" th:text="#{properties.rentedOf(${property.occupiedCount}, ${property.unitCount})}">5 of 6 rented</p>
+            </div>
+            <button class="btn" data-dialog="unitDialog"><svg><use href="#i-plus"/></svg><span th:text="#{units.add}">Add unit</span></button>
+        </div>
+
+        <div class="table-wrap" th:unless="${property.units.isEmpty()}">
+            <table class="table">
+                <thead>
+                <tr><th th:text="#{units.unit}">Unit</th><th th:text="#{units.tenant}">Tenant</th><th th:text="#{field.rent}">Rent</th>
+                    <th th:text="#{units.until}">Until</th><th></th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${property.units}" th:with="c=${currentContracts[u.id]}">
+                    <td>
+                        <b th:text="${u.unitNumber}">Apt 101</b>
+                        <small class="muted d-block" th:text="#{type.__${u.type}__} + (${#strings.isEmpty(u.floor)} ? '' : ' · ' + #{units.floor} + ' ' + ${u.floor})">Apartment · Floor 1</small>
+                    </td>
+                    <td>
+                        <span th:if="${c != null}" th:text="${c.tenant.fullName}">Salim</span>
+                        <span th:if="${c == null}" class="badge gray" th:text="#{vacant}">Vacant</span>
+                    </td>
+                    <td th:text="#{money(${#numbers.formatDecimal(c != null ? c.monthlyRent : u.monthlyRent, 1, 'COMMA', 0, 'POINT')})}">350 OMR</td>
+                    <td th:text="${c != null} ? ${#temporals.format(c.endDate, 'd MMM yyyy')} : '-'">31 Dec 2026</td>
+                    <td>
+                        <div class="row-actions">
+                            <!-- Vacant: rent it out. Rented: open the rental. -->
+                            <a th:if="${c == null}" class="btn btn-primary btn-small" th:href="@{/rent(unitId=${u.id})}" th:text="#{btn.rentOutShort}">Rent out</a>
+                            <a th:if="${c != null}" class="btn btn-small" th:href="@{/contracts/{id}(id=${c.id})}" th:text="#{btn.open}">Open</a>
+                            <button class="icon-btn" data-dialog="unitDialog" th:title="#{btn.edit}"
+                                    th:data-id="${u.id}" th:data-unit-number="${u.unitNumber}" th:data-type="${u.type}"
+                                    th:data-floor="${u.floor}" th:data-monthly-rent="${u.monthlyRent}">
+                                <svg><use href="#i-edit"/></svg>
+                            </button>
+                            <form method="post" th:action="@{/properties/{id}/units/{uid}/delete(id=${property.id}, uid=${u.id})}"
+                                  th:data-confirm="#{confirm.delete(${u.unitNumber})}">
+                                <button class="icon-btn danger" th:title="#{btn.delete}"><svg><use href="#i-trash"/></svg></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p class="empty" th:if="${property.units.isEmpty()}" th:text="#{units.empty}">No units yet.</p>
+    </section>
+
+    <!-- =====================================================================
+         SINGLE PROPERTY: who rents it now, or a "Rent out" button
+         ===================================================================== -->
+    <section class="card" th:unless="${property.building}" th:with="c=${currentContracts[property.mainUnit.id]}">
+        <h2 th:text="#{units.current}">Current rental</h2>
+
+        <div class="rental-line" th:if="${c != null}">
+            <div>
+                <b th:text="${c.tenant.fullName}">Fatma</b>
+                <p class="muted small" th:text="#{money(${#numbers.formatDecimal(c.monthlyRent, 1, 'COMMA', 0, 'POINT')})} + ' · ' + #{units.until} + ' ' + ${#temporals.format(c.endDate, 'd MMM yyyy')}">650 OMR · until</p>
+            </div>
+            <a class="btn" th:href="@{/contracts/{id}(id=${c.id})}" th:text="#{btn.open}">Open</a>
+        </div>
+
+        <div class="empty" th:if="${c == null}">
+            <p th:text="#{units.vacantText(${#numbers.formatDecimal(property.monthlyRent, 1, 'COMMA', 0, 'POINT')})}">This property is vacant. Rent: 500 OMR / month.</p>
+            <a class="btn btn-primary" th:href="@{/rent(unitId=${property.mainUnit.id})}"><svg><use href="#i-key"/></svg><span th:text="#{btn.rentOutShort}">Rent out</span></a>
+        </div>
+    </section>
+</main>
+
+<!-- ========== UNIT FORM (add / edit) ========== -->
+<dialog class="dialog" id="unitDialog" th:if="${property.building}">
+    <form method="post" th:action="@{/properties/{id}/units/save(id=${property.id})}">
+        <h2 th:text="#{units.unit}">Unit</h2>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+            <label class="field"><span th:text="#{units.number}">Unit number</span>
+                <input name="unitNumber" required maxlength="30" placeholder="Apt 101"></label>
+            <label class="field"><span th:text="#{field.type}">Type</span>
+                <select name="type"><option th:each="t : ${unitTypes}" th:value="${t}" th:text="#{type.__${t}__}">Apartment</option></select></label>
+            <label class="field"><span th:text="#{units.floor}">Floor</span><input name="floor" maxlength="20"></label>
+            <label class="field"><span th:text="#{field.rent}">Monthly rent</span>
+                <input name="monthlyRent" type="number" min="1" step="0.001" required></label>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Edit forms for the property itself (same as on the properties page) -->
+<dialog th:replace="~{properties :: buildingForm}"></dialog>
+<dialog th:replace="~{properties :: singleForm}"></dialog>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

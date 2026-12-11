@@ -1,0 +1,39 @@
+
+spring:
+  application:
+    name: smart.rental.contract.management.system
+
+  # ===== DATABASE: Neon PostgreSQL =====
+  datasource:
+    url: jdbc:postgresql://ep-little-snow-bijlzz2w-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require
+    username: neondb_owner
+    password: 'npg_X5BEdahsr8oL'
+    driver-class-name: org.postgresql.Driver
+
+  # ===== FLYWAY MIGRATIONS =====
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  # ===== JPA =====
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+  # ===== FILE UPLOADS =====
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+# ===== SERVER =====
+server:
+  port: 8080
+  servlet:
+    session:
+      tracking-modes: cookie
+      timeout: 365d
+      cookie:
+        max-age: 365d
+        http-only: true

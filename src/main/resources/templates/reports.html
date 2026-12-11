@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{nav.reports}, 'reports')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('reports')}"></header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1 th:text="#{nav.reports}">Reports</h1>
+            <p class="muted" th:text="#{reports.subtitle}">Income received, expenses and net income for a period.</p>
+        </div>
+    </div>
+
+    <!-- ========== PERIOD + PROPERTY (sent to the server) ========== -->
+    <form class="toolbar" method="get" th:action="@{/reports}">
+        <label class="date"><span th:text="#{reports.from}">From</span><input type="date" name="from" th:value="${from}"></label>
+        <label class="date"><span th:text="#{reports.to}">To</span><input type="date" name="to" th:value="${to}"></label>
+        <select name="propertyId" class="select">
+            <option value="" th:text="#{payments.allProperties}">All properties</option>
+            <option th:each="p : ${properties}" th:value="${p.id}" th:text="${p.name}" th:selected="${p.id == propertyId}">Tower</option>
+        </select>
+        <button class="btn btn-primary" th:text="#{reports.show}">Show</button>
+    </form>
+
+    <!-- ========== INCOME - EXPENSES = NET ========== -->
+    <section class="totals">
+        <div class="card total green"><p th:text="#{reports.income}">Income</p>
+            <b th:text="#{money(${#numbers.formatDecimal(income, 1, 'COMMA', 0, 'POINT')})}">34,320 OMR</b></div>
+        <div class="card total red"><p th:text="#{reports.expenses}">Expenses</p>
+            <b th:text="#{money(${#numbers.formatDecimal(expenses, 1, 'COMMA', 0, 'POINT')})}">580 OMR</b></div>
+        <div class="card total blue"><p th:text="#{reports.net}">Net income</p>
+            <b th:text="#{money(${#numbers.formatDecimal(net, 1, 'COMMA', 0, 'POINT')})}">33,740 OMR</b></div>
+    </section>
+
+    <!-- ========== BY PROPERTY ========== -->
+    <section class="card table-card">
+        <div class="card-head padded"><h2 th:text="#{reports.byProperty}">By property</h2></div>
+        <div class="table-wrap">
+            <table class="table">
+                <thead><tr><th th:text="#{nav.properties}">Property</th><th th:text="#{reports.income}">Income</th>
+                    <th th:text="#{reports.expenses}">Expenses</th><th th:text="#{reports.net}">Net</th></tr></thead>
+                <tbody>
+                <tr th:each="r : ${propertyRows}">
+                    <td><b th:text="${r.label}">Tower</b></td>
+                    <td th:text="#{money(${#numbers.formatDecimal(r.income, 1, 'COMMA', 0, 'POINT')})}">0</td>
+                    <td th:text="#{money(${#numbers.formatDecimal(r.expenses, 1, 'COMMA', 0, 'POINT')})}">0</td>
+                    <td><b th:text="#{money(${#numbers.formatDecimal(r.net, 1, 'COMMA', 0, 'POINT')})}">0</b></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ========== EXPENSES ========== -->
+    <section class="card table-card">
+        <div class="card-head padded">
+            <h2 th:text="#{reports.expenses}">Expenses</h2>
+            <button class="btn" data-dialog="expenseDialog" th:data-property-id="${propertyId}"><svg><use href="#i-plus"/></svg><span th:text="#{reports.addExpense}">Add expense</span></button>
+        </div>
+        <div class="table-wrap" th:unless="${expenseList.isEmpty()}">
+            <table class="table">
+                <thead><tr><th th:text="#{payments.date}">Date</th><th th:text="#{nav.properties}">Property</th>
+                    <th th:text="#{reports.category}">Category</th><th th:text="#{payments.amount}">Amount</th><th></th></tr></thead>
+                <tbody>
+                <tr th:each="e : ${expenseList}">
+                    <td th:text="${#temporals.format(e.date, 'd MMM yyyy')}">1 Nov 2026</td>
+                    <td th:text="${e.property.name}">Tower</td>
+                    <td><span th:text="#{cat.__${e.category}__}">Repairs</span>
+                        <small class="muted d-block" th:text="${e.description}">Pump</small></td>
+                    <td><b th:text="#{money(${#numbers.formatDecimal(e.amount, 1, 'COMMA', 0, 'POINT')})}">120 OMR</b></td>
+                    <td>
+                        <div class="row-actions">
+                            <button class="icon-btn" data-dialog="expenseDialog" th:title="#{btn.edit}"
+                                    th:data-id="${e.id}" th:data-property-id="${e.property.id}" th:data-category="${e.category}"
+                                    th:data-amount="${e.amount}" th:data-date="${e.date}" th:data-description="${e.description}">
+                                <svg><use href="#i-edit"/></svg>
+                            </button>
+                            <form method="post" th:action="@{/reports/expenses/{id}/delete(id=${e.id})}" th:data-confirm="#{confirm.deleteExpense}">
+                                <button class="icon-btn danger" th:title="#{btn.delete}"><svg><use href="#i-trash"/></svg></button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="empty" th:if="${expenseList.isEmpty()}"><p th:text="#{reports.noExpenses}">No expenses in this period.</p></div>
+    </section>
+</main>
+
+<!-- ========== ADD / EDIT EXPENSE ========== -->
+<dialog class="dialog" id="expenseDialog">
+    <form method="post" th:action="@{/reports/expenses/save}">
+        <h2 th:text="#{reports.expense}">Expense</h2>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+            <label class="field full"><span th:text="#{nav.properties}">Property</span>
+                <select name="propertyId" required>
+                    <option th:each="p : ${properties}" th:value="${p.id}" th:text="${p.name}">Tower</option>
+                </select></label>
+            <label class="field"><span th:text="#{reports.category}">Category</span>
+                <select name="category"><option th:each="c : ${categories}" th:value="${c}" th:text="#{cat.__${c}__}">Repairs</option></select></label>
+            <label class="field"><span th:text="#{payments.amount}">Amount</span><input name="amount" type="number" min="0.001" step="0.001" required></label>
+            <label class="field"><span th:text="#{payments.date}">Date</span><input name="date" type="date" required data-today></label>
+            <label class="field"><span th:text="#{reports.description}">Description</span><input name="description" maxlength="120"></label>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

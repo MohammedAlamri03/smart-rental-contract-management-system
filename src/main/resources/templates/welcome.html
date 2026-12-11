@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head('Smart Rental', 'auth')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('home')}"></header>
+
+<!-- PUBLIC HOME PAGE for visitors (no data of any landlord is shown here) -->
+<main class="page">
+    <section class="hero card">
+        <h1 th:text="#{welcome.title}">Manage your rentals in one place</h1>
+        <p class="muted" th:text="#{welcome.text}">Properties, tenants, contracts and payments, with automatic reminders.</p>
+        <div class="hero-actions">
+            <a class="btn btn-primary big" th:href="@{/login}"><svg><use href="#i-login"/></svg><span th:text="#{auth.login}">Log in</span></a>
+            <a class="btn big" th:href="@{/register}" th:text="#{auth.register}">Create an account</a>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="card feature"><h2 th:text="#{welcome.f1}">Buildings and units</h2><p class="muted" th:text="#{welcome.f1text}">Text</p></div>
+        <div class="card feature"><h2 th:text="#{welcome.f2}">Rent out in one form</h2><p class="muted" th:text="#{welcome.f2text}">Text</p></div>
+        <div class="card feature"><h2 th:text="#{welcome.f3}">Payments and reminders</h2><p class="muted" th:text="#{welcome.f3text}">Text</p></div>
+        <div class="card feature"><h2 th:text="#{welcome.f4}">Reports</h2><p class="muted" th:text="#{welcome.f4text}">Text</p></div>
+    </section>
+</main>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

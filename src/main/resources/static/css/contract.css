@@ -1,0 +1,13 @@
+/* ===== RENTAL (CONTRACT) PAGE ===== */
+
+.contract-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.big-name { font-size: 20px; font-weight: 600; }
+.big-money { font-size: 26px; font-weight: 700; }
+.period { display: flex; justify-content: space-between; margin: 16px 0 8px; font-size: 14px; }
+.sub-title { margin-top: 18px; color: var(--muted); font-size: 13px; font-weight: 600; }
+.history { display: grid; gap: 6px; margin-top: 8px; }
+.history a { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--bg); font-size: 14px; }
+
+@media (max-width: 860px) {
+    .contract-grid { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,3 @@
+/* ===== PAYMENTS PAGE ===== */
+/* (totals, filter links and table styles are shared, in style.css) */
+.pay-table td:last-child { text-align: end; }

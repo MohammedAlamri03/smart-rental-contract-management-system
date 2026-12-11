@@ -1,0 +1,15 @@
+/* ===== PROPERTIES (list + one property) ===== */
+
+.property-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; align-items: start; }
+.property-card { padding: 0; overflow: hidden; }
+.property-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+.property-info { display: grid; gap: 4px; padding: 16px 18px; }
+.property-info h3 { font-size: 17px; font-weight: 600; }
+.property-info p:last-child { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+
+/* Big photo on the property page */
+.property-banner { width: 100%; max-height: 320px; object-fit: cover; border-radius: var(--radius); }
+
+/* Single property: current rental line */
+.rental-line { display: flex; align-items: center; gap: 14px; }
+.rental-line > div { flex: 1; }

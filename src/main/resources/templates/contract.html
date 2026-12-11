@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(${contract.unitLabel}, 'contract')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('properties')}"></header>
+
+<!-- One rental: the tenant, the rent and period, the file, and the payments -->
+<main class="page" th:with="c=${contract}, t=${contract.tenant}">
+    <a class="back" th:href="@{/properties/{id}(id=${c.property.id})}"><svg><use href="#i-back"/></svg><span th:text="${c.property.name}">Property</span></a>
+
+    <!-- ========== TITLE + ACTIONS ========== -->
+    <div class="page-head">
+        <div>
+            <span class="badge" th:classappend="${c.statusColor}" th:text="#{status.__${c.statusKey}__}">Active</span>
+            <h1 th:text="${c.unitLabel}">Al Khuwair Tower · Apt 101</h1>
+            <p class="muted" th:text="#{contract.number} + ' ' + ${c.contractNumber}">Contract RC-2026-001</p>
+        </div>
+        <div class="head-actions">
+            <!-- Renew: new period after this one. Edit: change this contract. (contract form, filled by app.js) -->
+            <button th:if="${c.open}" class="btn btn-primary" data-dialog="contractDialog" th:data-title="#{contract.renew}"
+                    th:data-renew-from-id="${c.id}" th:data-tenant-id="${t.id}" th:data-unit-id="${c.unit.id}"
+                    th:data-start-date="${c.endDate.plusDays(1)}" th:data-end-date="${c.endDate.plusYears(1)}"
+                    th:data-monthly-rent="${c.monthlyRent}" th:data-payment-frequency="${c.paymentFrequency}"
+                    th:data-security-deposit="${c.securityDeposit}">
+                <span th:text="#{contract.renew}">Renew</span>
+            </button>
+            <button class="btn" data-dialog="contractDialog" th:data-title="#{btn.edit}"
+                    th:data-id="${c.id}" th:data-tenant-id="${t.id}" th:data-unit-id="${c.unit.id}"
+                    th:data-contract-number="${c.contractNumber}"
+                    th:data-start-date="${c.startDate}" th:data-end-date="${c.endDate}"
+                    th:data-monthly-rent="${c.monthlyRent}" th:data-payment-frequency="${c.paymentFrequency}"
+                    th:data-security-deposit="${c.securityDeposit}">
+                <svg><use href="#i-edit"/></svg><span th:text="#{btn.edit}">Edit</span>
+            </button>
+            <form th:if="${c.open}" method="post" th:action="@{/contracts/{id}/terminate(id=${c.id})}" th:data-confirm="#{confirm.terminate}">
+                <button class="btn btn-danger-soft" th:text="#{contract.terminate}">End contract</button>
+            </form>
+            <!-- Ended by mistake? It can run again -->
+            <form th:if="${c.terminated}" method="post" th:action="@{/contracts/{id}/reopen(id=${c.id})}">
+                <button class="btn" th:text="#{contract.reopen}">Cancel the end</button>
+            </form>
+            <form th:unless="${c.open}" method="post" th:action="@{/contracts/{id}/delete(id=${c.id})}" th:data-confirm="#{confirm.delete(${c.contractNumber})}">
+                <button class="btn btn-danger-soft"><svg><use href="#i-trash"/></svg><span th:text="#{btn.delete}">Delete</span></button>
+            </form>
+        </div>
+    </div>
+
+    <div class="contract-grid">
+
+        <!-- ========== TENANT ========== -->
+        <section class="card">
+            <div class="card-head">
+                <h2 th:text="#{units.tenant}">Tenant</h2>
+                <button class="icon-btn" data-dialog="tenantDialog" th:title="#{btn.edit}"
+                        th:data-id="${t.id}" th:data-full-name="${t.fullName}" th:data-phone="${t.phone}"
+                        th:data-email="${t.email}" th:data-id-number="${t.idNumber}"><svg><use href="#i-edit"/></svg></button>
+            </div>
+            <p class="big-name" th:text="${t.fullName}">Salim Al-Harthy</p>
+            <ul class="info-list">
+                <li><span th:text="#{field.phone}">Phone</span><a dir="ltr" th:href="'tel:' + ${t.phone}" th:text="${t.phone}">+968</a></li>
+                <li th:unless="${#strings.isEmpty(t.email)}"><span th:text="#{field.email}">Email</span><b th:text="${t.email}">email</b></li>
+                <li th:unless="${#strings.isEmpty(t.idNumber)}"><span th:text="#{field.idNumber}">ID</span>
+                    <b dir="ltr" th:text="${t.idNumber}">12345678</b></li>
+            </ul>
+            <!-- The tenant's other rentals (rental history) -->
+            <div th:if="${history.size() > 1}">
+                <p class="sub-title" th:text="#{contract.history}">Rental history</p>
+                <ul class="history">
+                    <li th:each="h : ${history}" th:unless="${h.id == c.id}">
+                        <a th:href="@{/contracts/{id}(id=${h.id})}">
+                            <span th:text="${h.unitLabel}">Apt 101</span>
+                            <span class="badge" th:classappend="${h.statusColor}" th:text="#{status.__${h.statusKey}__}">Renewed</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ========== RENT AND PERIOD ========== -->
+        <section class="card">
+            <h2 th:text="#{rent.step3}">Rent and period</h2>
+            <p class="big-money" th:text="#{money(${#numbers.formatDecimal(c.monthlyRent, 1, 'COMMA', 0, 'POINT')})}">350 OMR</p>
+            <p class="muted small" th:text="#{field.frequency} + ': ' + #{freq.__${c.paymentFrequency}__}">Tenant pays: Monthly</p>
+
+            <div class="period">
+                <span th:text="${#temporals.format(c.startDate, 'd MMM yyyy')}">1 Jan 2026</span>
+                <span th:text="${#temporals.format(c.endDate, 'd MMM yyyy')}">31 Dec 2026</span>
+            </div>
+            <p class="muted small" th:if="${c.open and c.daysLeft >= 0}" th:text="#{contract.daysLeft(${c.daysLeft})}">120 days left</p>
+
+            <ul class="info-list">
+                <li th:if="${c.securityDeposit != null}"><span th:text="#{field.deposit}">Deposit</span>
+                    <b th:text="#{money(${#numbers.formatDecimal(c.securityDeposit, 1, 'COMMA', 0, 'POINT')})}">350 OMR</b></li>
+                <li><span th:text="#{field.document}">Contract file</span>
+                    <a th:if="${c.hasDocument}" class="link" target="_blank" th:href="@{/contracts/{id}/document(id=${c.id})}" th:text="#{contract.openFile}">Open</a>
+                    <span th:unless="${c.hasDocument}" class="muted" th:text="#{contract.noFile}">None</span></li>
+            </ul>
+        </section>
+    </div>
+
+    <!-- ========== PAYMENTS ========== -->
+    <section class="card table-card">
+        <div class="card-head padded">
+            <h2 th:text="#{nav.payments}">Payments</h2>
+            <span class="muted small" th:text="#{contract.paidCount(${#lists.size(payments.?[paid])}, ${payments.size()})}">5 of 12 paid</span>
+        </div>
+        <div th:replace="~{payments :: paymentTable(${payments}, false, '/contracts/' + ${c.id})}"></div>
+    </section>
+</main>
+
+<!-- ========== FORMS ========== -->
+
+<!-- Edit / renew the contract -->
+<dialog class="dialog" id="contractDialog">
+    <form method="post" th:action="@{/contracts/save}" enctype="multipart/form-data">
+        <h2 data-title th:text="#{btn.edit}">Edit</h2>
+        <input type="hidden" name="id">
+        <input type="hidden" name="renewFromId">
+        <input type="hidden" name="tenantId">
+        <input type="hidden" name="unitId">
+        <input type="hidden" name="contractNumber">
+        <div class="form-grid">
+            <label class="field"><span th:text="#{field.start}">Start</span><input name="startDate" type="date" required></label>
+            <label class="field"><span th:text="#{field.end}">End</span><input name="endDate" type="date" required></label>
+            <label class="field"><span th:text="#{field.rent}">Monthly rent</span><input name="monthlyRent" type="number" min="1" step="0.001" required></label>
+            <label class="field"><span th:text="#{field.frequency}">Tenant pays</span>
+                <select name="paymentFrequency"><option th:each="f : ${frequencies}" th:value="${f}" th:text="#{freq.__${f}__}">Monthly</option></select></label>
+            <label class="field"><span th:text="#{field.deposit}">Deposit</span><input name="securityDeposit" type="number" min="0" step="0.001"></label>
+            <label class="field"><span th:text="#{field.document}">Contract file</span><input name="document" type="file" accept=".pdf,.jpg,.jpeg,.png"></label>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Edit the tenant -->
+<dialog class="dialog" id="tenantDialog">
+    <form method="post" th:action="@{/tenants/save}">
+        <h2 th:text="#{units.tenant}">Tenant</h2>
+        <input type="hidden" name="id">
+        <input type="hidden" name="contractId" th:value="${contract.id}" data-fixed>
+        <div class="form-grid">
+            <label class="field full"><span th:text="#{field.tenantName}">Full name</span><input name="fullName" required maxlength="80"></label>
+            <label class="field"><span th:text="#{field.phone}">Phone</span><input name="phone" type="tel" required maxlength="20"></label>
+            <label class="field"><span th:text="#{field.idNumber}">ID number</span><input name="idNumber" maxlength="30"></label>
+            <label class="field full"><span th:text="#{field.email}">Email</span><input name="email" type="email" maxlength="80"></label>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Record a payment (same form as the payments page) -->
+<dialog th:replace="~{payments :: paymentForm}"></dialog>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

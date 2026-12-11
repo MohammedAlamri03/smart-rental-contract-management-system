@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{nav.properties}, 'properties')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('properties')}"></header>
+
+<main class="page">
+
+    <!-- ========== PAGE TITLE + ADD BUTTONS ========== -->
+    <div class="page-head">
+        <div>
+            <h1 th:text="#{nav.properties}">Properties</h1>
+            <p class="muted" th:text="#{properties.subtitle}">Add a building with its units, or a single property. Then rent out the units.</p>
+        </div>
+        <div class="head-actions">
+            <!-- data-dialog = which pop-up to open (see app.js) -->
+            <button class="btn" data-dialog="singleDialog"><svg><use href="#i-plus"/></svg><span th:text="#{properties.addSingle}">Add property</span></button>
+            <button class="btn btn-primary" data-dialog="buildingDialog"><svg><use href="#i-plus"/></svg><span th:text="#{properties.addBuilding}">Add building</span></button>
+        </div>
+    </div>
+
+    <!-- ========== SEARCH (sent to the server: ?q=...) ========== -->
+    <form class="search" th:action="@{/properties}" method="get">
+        <svg><use href="#i-search"/></svg>
+        <input name="q" th:value="${q}" th:placeholder="#{properties.search}">
+    </form>
+
+    <!-- ========== PROPERTY CARDS (click to open) ========== -->
+    <section class="property-grid">
+        <a class="card property-card" th:each="p : ${properties}" th:href="@{/properties/{id}(id=${p.id})}">
+            <img th:if="${p.hasPhoto}" th:src="@{/properties/{id}/photo(id=${p.id}, v=${p.photoFile})}" th:alt="${p.name}">
+            <div class="property-info">
+                <small class="muted" th:text="#{type.__${p.type}__}">Building</small>
+                <h3 th:text="${p.name}">Al Khuwair Tower</h3>
+                <p class="muted small" th:text="${p.address} + ' · ' + ${p.city}">Al Khuwair · Muscat</p>
+                <!-- Building: X of Y units rented. Single property: rented / vacant. -->
+                <p th:if="${p.building}" th:text="#{properties.rentedOf(${p.occupiedCount}, ${p.unitCount})}">5 of 6 rented</p>
+                <p th:unless="${p.building}">
+                    <span class="badge" th:classappend="${p.occupied} ? 'green' : 'gray'" th:text="${p.occupied} ? #{rented} : #{vacant}">Rented</span>
+                    <b th:text="#{money(${#numbers.formatDecimal(p.monthlyRent, 1, 'COMMA', 0, 'POINT')})}">650 OMR</b>
+                </p>
+            </div>
+        </a>
+    </section>
+
+    <p class="card empty" th:if="${properties.isEmpty()}" th:text="#{noResults}">Nothing found.</p>
+</main>
+
+<!-- =====================================================================
+     POP-UP FORMS. They are also used on the property page (th:fragment).
+     The same form adds (empty id) or edits (id filled).
+     ===================================================================== -->
+
+<!-- Building: name and address only (the units are added after) -->
+<dialog class="dialog" id="buildingDialog" th:fragment="buildingForm">
+    <!-- enctype="multipart/form-data" = needed to send the photo file -->
+    <form method="post" th:action="@{/properties/save}" enctype="multipart/form-data">
+        <h2 th:text="#{properties.building}">Building</h2>
+        <input type="hidden" name="id">
+        <input type="hidden" name="type" value="Building" data-fixed>
+        <div class="form-grid">
+            <label class="field full"><span th:text="#{field.name}">Name</span>
+                <input name="name" required maxlength="80" th:placeholder="#{field.buildingExample}"></label>
+            <label class="field"><span th:text="#{field.address}">Area</span><input name="address" required maxlength="120"></label>
+            <label class="field"><span th:text="#{field.city}">City</span><input name="city" required maxlength="60" value="Muscat"></label>
+            <label class="field full"><span th:text="#{field.photo} + ' ' + #{optional}">Photo</span>
+                <input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
+        </div>
+        <p class="note" th:text="#{properties.buildingNote}">After saving, add the apartments and shops of the building.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<!-- Single property: villa, house, apartment or shop (rented as one unit) -->
+<dialog class="dialog" id="singleDialog" th:fragment="singleForm">
+    <form method="post" th:action="@{/properties/save}" enctype="multipart/form-data">
+        <h2 th:text="#{properties.single}">Property</h2>
+        <input type="hidden" name="id">
+        <div class="form-grid">
+            <label class="field full"><span th:text="#{field.name}">Name</span>
+                <input name="name" required maxlength="80" th:placeholder="#{field.singleExample}"></label>
+            <label class="field"><span th:text="#{field.type}">Type</span>
+                <select name="type">
+                    <option th:each="t : ${singleTypes}" th:value="${t}" th:text="#{type.__${t}__}">Villa</option>
+                </select></label>
+            <label class="field"><span th:text="#{field.rent}">Monthly rent</span>
+                <input name="monthlyRent" type="number" min="1" step="0.001" required></label>
+            <label class="field"><span th:text="#{field.address}">Area</span><input name="address" required maxlength="120"></label>
+            <label class="field"><span th:text="#{field.city}">City</span><input name="city" required maxlength="60" value="Muscat"></label>
+            <label class="field full"><span th:text="#{field.photo} + ' ' + #{optional}">Photo</span>
+                <input name="photo" type="file" accept=".jpg,.jpeg,.png,.webp"></label>
+        </div>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{nav.payments}, 'payments')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('payments')}"></header>
+
+<main class="page">
+    <div class="page-head">
+        <div>
+            <h1 th:text="#{nav.payments}">Payments</h1>
+            <p class="muted" th:text="#{payments.subtitle}">On its due date a payment counts as paid automatically. Click "Edit" to change it.</p>
+        </div>
+    </div>
+
+    <!-- ========== 3 TOTALS ========== -->
+    <section class="totals">
+        <div class="card total green"><p th:text="#{payments.collected}">Collected this month</p>
+            <b th:text="#{money(${#numbers.formatDecimal(collected, 1, 'COMMA', 0, 'POINT')})}">2,570 OMR</b></div>
+        <div class="card total amber"><p th:text="#{payments.pending}">Not due yet</p>
+            <b th:text="#{money(${#numbers.formatDecimal(pending, 1, 'COMMA', 0, 'POINT')})}">37,930 OMR</b></div>
+        <div class="card total red"><p th:text="#{payments.late}">Late</p>
+            <b th:text="#{money(${#numbers.formatDecimal(overdue, 1, 'COMMA', 0, 'POINT')})}">2,800 OMR</b></div>
+    </section>
+
+    <!-- ========== FILTER (?status=...) ========== -->
+    <nav class="chips">
+        <a class="chip" th:href="@{/payments}" th:classappend="${status == 'all'} ? 'active'" th:text="#{all}">All</a>
+        <a class="chip" th:each="s : ${ {'Overdue', 'Pending', 'Postponed', 'Paid'} }" th:href="@{/payments(status=${s})}"
+           th:classappend="${status == s} ? 'active'" th:text="#{pay.__${s}__}">Late</a>
+    </nav>
+
+    <section class="card table-card">
+        <th:block th:unless="${payments.isEmpty()}">
+            <div th:replace="~{payments :: paymentTable(${payments}, true, '/payments')}"></div>
+        </th:block>
+        <p class="empty" th:if="${payments.isEmpty()}" th:text="#{noResults}">Nothing found.</p>
+    </section>
+</main>
+
+<!-- =====================================================================
+     REUSABLE PIECES (also used on the rental page)
+     ===================================================================== -->
+<th:block th:if="${false}"><!-- definition only, shown where it is called with th:replace -->
+
+<!-- Payments table.  showTenant = show tenant and unit columns.  back = page to return to. -->
+<div th:fragment="paymentTable(list, showTenant, back)" class="table-wrap">
+    <table class="table pay-table">
+        <thead>
+        <tr>
+            <th th:text="#{payments.due}">Due</th>
+            <th th:if="${showTenant}" th:text="#{units.tenant}">Tenant</th>
+            <th th:if="${showTenant}" th:text="#{units.unit}">Unit</th>
+            <th th:text="#{payments.amount}">Amount</th>
+            <th th:text="#{payments.status}">Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${list}">
+            <td th:text="${#temporals.format(p.dueDate, 'd MMM yyyy')}">1 Nov 2026</td>
+            <td th:if="${showTenant}" th:text="${p.contract.tenant.fullName}">Salim</td>
+            <td th:if="${showTenant}"><a class="link" th:href="@{/contracts/{id}(id=${p.contract.id})}" th:text="${p.contract.unitLabel}">Apt 101</a></td>
+            <td><b th:text="#{money(${#numbers.formatDecimal(p.amountDue, 1, 'COMMA', 0, 'POINT')})}">350 OMR</b></td>
+            <td>
+                <span class="badge" th:classappend="${p.statusColor}" th:text="#{pay.__${p.status}__}">Paid</span>
+                <small class="muted d-block" th:if="${p.overdue}" th:text="#{attention.overdue(${p.daysLate})}">5 days late</small>
+                <small class="muted d-block" th:if="${p.autoPaid}" th:text="#{payments.auto}">Paid automatically</small>
+                <small class="muted d-block" th:if="${p.paid and !p.autoPaid}"
+                       th:text="${#temporals.format(p.paidDate, 'd MMM yyyy')} + ' · ' + #{method.__${p.method}__}">3 Nov · Cash</small>
+            </td>
+            <td>
+                <!-- Every payment can be changed at any time. The data-* values fill the form (app.js). -->
+                <button class="btn btn-small" data-dialog="paymentDialog" th:data-back="${back}"
+                        th:data-id="${p.id}" th:data-state="${p.state}"
+                        th:data-due-date="${p.dueDate}" th:data-amount-due="${p.amountDue}"
+                        th:data-paid-date="${p.paidDate}" th:data-amount-paid="${p.amountPaid != null ? p.amountPaid : p.amountDue}"
+                        th:data-method="${p.method}">
+                    <svg><use href="#i-edit"/></svg><span th:text="#{btn.edit}">Edit</span>
+                </button>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Edit payment form -->
+<dialog class="dialog" id="paymentDialog" th:fragment="paymentForm">
+    <form method="post" th:action="@{/payments/save}">
+        <h2 th:text="#{payments.edit}">Edit payment</h2>
+        <input type="hidden" name="id">
+        <input type="hidden" name="back">
+        <div class="form-grid">
+            <label class="field full"><span th:text="#{payments.state}">Payment state</span>
+                <select name="state">
+                    <option th:each="s : ${ {'Auto', 'Paid', 'Late', 'Postponed'} }" th:value="${s}" th:text="#{state.__${s}__}">Automatic</option>
+                </select></label>
+            <label class="field"><span th:text="#{payments.due}">Due date</span><input name="dueDate" type="date" required></label>
+            <label class="field"><span th:text="#{payments.amountDue}">Amount due</span><input name="amountDue" type="number" min="0.001" step="0.001" required></label>
+        </div>
+        <!-- Shown only when "Paid (recorded)" is chosen (app.js) -->
+        <div class="form-grid paid-fields">
+            <label class="field"><span th:text="#{payments.date}">Date paid</span><input name="paidDate" type="date" data-today></label>
+            <label class="field"><span th:text="#{payments.amountPaid}">Amount paid</span><input name="amountPaid" type="number" min="0.001" step="0.001"></label>
+            <label class="field full"><span th:text="#{payments.method}">Method</span>
+                <select name="method"><option th:each="m : ${methods}" th:value="${m}" th:text="#{method.__${m}__}">Cash</option></select></label>
+        </div>
+        <p class="note" th:text="#{payments.stateHelp}">Automatic: paid by itself on the due date.</p>
+        <div class="dialog-actions">
+            <button type="button" class="btn" data-close th:text="#{btn.cancel}">Cancel</button>
+            <button class="btn btn-primary" th:text="#{btn.save}">Save</button>
+        </div>
+    </form>
+</dialog>
+</th:block>
+
+<!-- On this page the payment form is needed too -->
+<dialog th:replace="~{payments :: paymentForm}"></dialog>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

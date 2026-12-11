@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{nav.home}, 'home')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('home')}"></header>
+
+<main class="page">
+
+    <div class="page-head">
+        <h1 th:text="#{nav.home}">Home</h1>
+        <a class="btn btn-primary" th:href="@{/rent}"><svg><use href="#i-key"/></svg><span th:text="#{btn.rentOut}">Rent out a unit</span></a>
+    </div>
+
+    <!-- ========== 4 KEY NUMBERS (all calculated from the data) ========== -->
+    <section class="stats">
+        <a class="card stat" th:href="@{/properties}">
+            <p th:text="#{home.units}">Units rented</p>
+            <b th:text="${home.occupiedUnits} + ' / ' + ${home.unitCount}">11 / 16</b>
+            <small class="muted" th:text="#{home.inProperties(${home.propertyCount})}">in 8 properties</small>
+        </a>
+        <a class="card stat" th:href="@{/payments(status='Paid')}">
+            <p th:text="#{home.income}">Income this month</p>
+            <b th:text="#{money(${#numbers.formatDecimal(home.incomeThisMonth, 1, 'COMMA', 0, 'POINT')})}">2,570 OMR</b>
+            <small class="muted" th:text="#{home.ofExpected(${#numbers.formatDecimal(home.expectedThisMonth, 1, 'COMMA', 0, 'POINT')})}">of 3,370 expected</small>
+        </a>
+        <a class="card stat" th:href="@{/payments(status='Overdue')}">
+            <p th:text="#{home.overdue}">Late payments</p>
+            <b th:text="#{money(${#numbers.formatDecimal(home.overdueAmount, 1, 'COMMA', 0, 'POINT')})}">2,800 OMR</b>
+            <small class="muted" th:text="#{home.payments(${home.overdueCount})}">4 payments</small>
+        </a>
+        <div class="card stat">
+            <p th:text="#{home.ending}">Contracts ending soon</p>
+            <!-- The number of days comes from Settings -->
+            <b th:text="${endingCount}">3</b>
+            <small class="muted" th:text="#{home.inDays(${landlord.contractEndDays})}">in the next 30 days</small>
+        </div>
+    </section>
+
+    <!-- ========== NEEDS ATTENTION (the automatic reminders) ========== -->
+    <section class="card" id="attention">
+        <div class="card-head">
+            <h2 th:text="#{home.attention}">Needs attention</h2>
+            <span class="count-badge" th:text="${reminders.size()}">8</span>
+        </div>
+
+        <ul class="reminders" th:unless="${reminders.isEmpty()}">
+            <li th:each="r : ${reminders}" th:classappend="${r.color}">
+                <span class="dot"></span>
+                <div class="reminder-text">
+                    <b th:text="${r.tenantName}">Khalid Al-Rawahi</b>
+                    <small class="muted" th:text="${r.unitLabel}">Bausher Residence · Apt 1A</small>
+                </div>
+                <!-- The text depends on the type: late / due soon / contract ending -->
+                <span class="badge" th:classappend="${r.color}"
+                      th:text="${r.type == 'overdue'} ? #{attention.overdue(${r.days})}
+                             : (${r.type == 'dueSoon'} ? (${r.days == 0} ? #{attention.dueToday} : #{attention.dueSoon(${r.days})})
+                             : #{attention.ending(${r.days})})">20 days late</span>
+                <b class="amount" th:if="${r.amount != null}" th:text="#{money(${#numbers.formatDecimal(r.amount, 1, 'COMMA', 0, 'POINT')})}">300 OMR</b>
+                <a class="btn btn-small" th:href="@{/contracts/{id}(id=${r.contractId})}" th:text="#{btn.open}">Open</a>
+            </li>
+        </ul>
+
+        <p class="empty" th:if="${reminders.isEmpty()}" th:text="#{home.allGood}">Everything is up to date.</p>
+    </section>
+</main>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

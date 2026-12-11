@@ -1,0 +1,165 @@
+/* =========================================================
+   SHARED STYLES (every page)
+   Arabic + English: we use "inline-start / inline-end" instead of left / right,
+   so the same CSS works for right-to-left (Arabic) and left-to-right (English).
+
+    1. Colors      2. Base        3. Top bar      4. Page layout
+    5. Buttons     6. Cards       7. Badges       8. Tables
+    9. Search     10. Forms      11. Pop-ups     12. Small pieces
+   13. Phones
+   ========================================================= */
+
+/* ===== 1. COLORS ===== */
+:root {
+    --bg: #F5F6F8;
+    --card: #FFFFFF;
+    --border: #E4E7EC;
+    --text: #101828;
+    --muted: #667085;
+    --primary: #2563EB;
+    --primary-soft: #EFF4FF;
+    --green: #12805C;  --green-soft: #ECFDF3;
+    --amber: #B54708;  --amber-soft: #FFFAEB;
+    --red: #C01048;    --red-soft: #FFF1F3;
+    --gray-soft: #F2F4F7;
+    --radius: 14px;
+}
+
+/* ===== 2. BASE ===== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; font-size: 15px; color: var(--text); background: var(--bg); line-height: 1.5; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+h1 { font-size: 26px; font-weight: 700; }
+h2 { font-size: 17px; font-weight: 600; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.d-block { display: block; }
+.link { color: var(--primary); font-weight: 500; }
+
+/* ===== 3. TOP BAR ===== */
+.topbar { position: sticky; top: 0; z-index: 20; background: var(--card); border-bottom: 1px solid var(--border); }
+.topbar-inner { max-width: 1180px; margin: 0 auto; padding: 0 24px; height: 64px; display: flex; align-items: center; gap: 24px; }
+
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; white-space: nowrap; }
+.logo-icon { width: 34px; height: 34px; border-radius: 10px; }
+
+.nav { flex: 1; display: flex; gap: 4px; }
+.nav a { display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 10px; color: var(--muted); font-weight: 500; }
+.nav a.active { background: var(--primary-soft); color: var(--primary); }
+
+.topbar-end { display: flex; align-items: center; gap: 10px; }
+.bell { position: relative; padding: 0 12px; }
+.bell-count { position: absolute; top: -7px; inset-inline-end: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--red); color: #fff; font-size: 11px; line-height: 20px; text-align: center; }
+.icon-btn { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); cursor: pointer; }
+
+/* ===== 4. PAGE LAYOUT ===== */
+.page { max-width: 1180px; margin: 0 auto; padding: 28px 24px 60px; display: grid; gap: 20px; }
+.page.narrow { max-width: 760px; }
+.page > * { min-width: 0; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.page-head p { margin-top: 4px; }
+.head-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.back { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-weight: 500; justify-self: start; }
+[dir=rtl] .back svg { transform: scaleX(-1); }   /* the arrow points the right way in Arabic */
+
+/* ===== 5. BUTTONS ===== */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 10px; border: 1px solid var(--border); background: var(--card); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn-danger { background: var(--red); border-color: var(--red); color: #fff; }
+.btn-danger-soft { background: var(--red-soft); border-color: transparent; color: var(--red); }
+.btn-small { height: 32px; padding: 0 12px; font-size: 13px; }
+
+/* ===== 6. CARDS ===== */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; }
+.card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.card-head.padded { padding: 18px 22px 0; }
+.card > h2 { margin-bottom: 14px; }
+.empty { text-align: center; padding: 30px 16px; color: var(--muted); }
+
+/* ===== 7. BADGES (status labels) ===== */
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+.badge.green { background: var(--green-soft); color: var(--green); }
+.badge.amber { background: var(--amber-soft); color: var(--amber); }
+.badge.red   { background: var(--red-soft); color: var(--red); }
+.badge.blue  { background: var(--primary-soft); color: var(--primary); }
+.badge.gray  { background: var(--gray-soft); color: var(--muted); }
+.count-badge { min-width: 26px; padding: 0 8px; border-radius: 999px; background: var(--gray-soft); font-weight: 600; text-align: center; }
+
+/* ===== 8. TABLES ===== */
+.table-card { padding: 0; overflow: hidden; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; min-width: 600px; }
+.table th { text-align: start; padding: 12px 22px; font-size: 13px; font-weight: 600; color: var(--muted); background: #FAFBFC; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.table td { padding: 14px 22px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tr:last-child td { border-bottom: 0; }
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+
+/* ===== 9. SEARCH, FILTER LINKS, PERIOD ===== */
+.toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.search { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 14px; background: var(--card); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); }
+.search input { flex: 1; border: 0; outline: 0; background: none; color: var(--text); }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--muted); font-size: 14px; font-weight: 500; }
+.chip.active { background: var(--text); border-color: var(--text); color: #fff; }
+.select, .date input { height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--card); }
+.date { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
+
+/* ===== 10. FORMS ===== */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.paid-fields { margin-top: 14px; }
+.field { display: grid; gap: 6px; }
+.field.full { grid-column: 1 / -1; }
+.field > span { font-size: 14px; font-weight: 500; }
+.field input, .field select, .field textarea { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.field input[type=file] { padding: 8px; height: auto; }
+.note { margin-top: 14px; padding: 10px 12px; border-radius: 10px; background: var(--primary-soft); color: #1E40AF; font-size: 14px; }
+.alert { padding: 12px 14px; border-radius: 10px; background: var(--red-soft); color: var(--red); font-weight: 600; }
+.form-end { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+/* ===== 11. POP-UPS ===== */
+.dialog { margin: auto; width: min(560px, calc(100% - 32px)); padding: 0; border: 0; border-radius: 16px; color: var(--text); }
+.dialog.small { width: min(400px, calc(100% - 32px)); }
+.dialog > form, .dialog > h2 { padding: 24px; }
+.dialog h2 { margin-bottom: 18px; }
+.dialog::backdrop { background: rgba(16, 24, 40, .45); }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+
+/* Message after an action ("Saved"), under the top bar */
+.flash { padding: 10px 24px; background: var(--green-soft); color: var(--green); font-weight: 600; text-align: center; }
+
+/* ===== 12. SMALL PIECES ===== */
+/* A list of "label ...... value" lines */
+.info-list { display: grid; margin-top: 14px; }
+.info-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--border); }
+.info-list li > span:first-child { color: var(--muted); }
+
+/* Totals (payments, reports) */
+.totals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.total { border-inline-start: 4px solid var(--c); }
+.total p { color: var(--muted); font-size: 14px; }
+.total b { font-size: 24px; font-weight: 700; }
+.total.green { --c: var(--green); }
+.total.amber { --c: #F79009; }
+.total.red   { --c: var(--red); }
+.total.blue  { --c: var(--primary); }
+
+/* ===== 13. PHONES ===== */
+@media (max-width: 860px) {
+    .topbar-inner { flex-wrap: wrap; height: auto; padding: 10px 16px 0; gap: 10px; }
+    .logo { flex: 1; }
+    /* The menu goes to a second line and can scroll sideways */
+    .nav { order: 3; flex-basis: 100%; overflow-x: auto; padding-bottom: 8px; }
+    .nav a { flex-shrink: 0; }
+    .page { padding: 20px 16px 50px; }
+    .totals { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+    h1 { font-size: 22px; }
+    .form-grid { grid-template-columns: 1fr; }
+    .head-actions, .head-actions .btn, .head-actions form { width: 100%; }
+    .head-actions form .btn { width: 100%; }
+}

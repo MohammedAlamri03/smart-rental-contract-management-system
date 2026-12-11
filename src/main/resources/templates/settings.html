@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{nav.settings}, 'settings')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('settings')}"></header>
+
+<main class="page narrow">
+    <div class="page-head"><div><h1 th:text="#{nav.settings}">Settings</h1></div></div>
+
+    <!-- ========== PROFILE ========== -->
+    <form class="card" method="post" th:action="@{/settings}">
+        <h2 th:text="#{settings.profile}">Your profile</h2>
+        <div class="form-grid">
+            <label class="field"><span th:text="#{auth.username}">Username</span>
+                <input th:value="${landlord.username}" disabled dir="ltr"></label>
+            <label class="field"><span th:text="#{settings.displayName}">Name shown on the pages</span>
+                <input name="fullName" th:value="${landlord.fullName}" maxlength="80"></label>
+            <label class="field"><span th:text="#{field.email}">Email</span>
+                <input name="email" type="email" th:value="${landlord.email}" required maxlength="100" dir="ltr"></label>
+            <label class="field"><span th:text="#{field.phone}">Phone</span>
+                <input name="phone" type="tel" th:value="${landlord.phone}" required maxlength="20" pattern="\+?[0-9 ]{7,20}" dir="ltr"></label>
+        </div>
+        <div class="form-end"><button class="btn btn-primary" th:text="#{btn.save}">Save</button></div>
+    </form>
+
+    <!-- ========== REMINDERS ========== -->
+    <form class="card" method="post" th:action="@{/settings/reminders}">
+        <h2 th:text="#{settings.reminders}">Reminders</h2>
+        <p class="muted small" th:text="#{settings.remindersHelp}">Choose when the reminders appear on the home page.</p>
+
+        <div class="reminder-settings">
+            <label class="reminder-row amber">
+                <span class="dot"></span>
+                <span class="reminder-label"><b th:text="#{settings.dueSoon}">Payments due soon</b>
+                    <small class="muted" th:text="#{settings.dueSoonHelp}">Remind me before the due date</small></span>
+                <span class="days-input"><input type="number" name="dueSoonDays" min="1" max="60" required th:value="${landlord.dueSoonDays}">
+                    <span th:text="#{days}">days</span></span>
+            </label>
+            <label class="reminder-row red">
+                <span class="dot"></span>
+                <span class="reminder-label"><b th:text="#{settings.overdue}">Late payments</b>
+                    <small class="muted" th:text="#{settings.overdueHelp}">Remind me when a payment is late by (0 = from the first day)</small></span>
+                <span class="days-input"><input type="number" name="overdueAfterDays" min="0" max="30" required th:value="${landlord.overdueAfterDays}">
+                    <span th:text="#{days}">days</span></span>
+            </label>
+            <label class="reminder-row blue">
+                <span class="dot"></span>
+                <span class="reminder-label"><b th:text="#{settings.ending}">Contracts ending</b>
+                    <small class="muted" th:text="#{settings.endingHelp}">Remind me before the contract ends</small></span>
+                <span class="days-input"><input type="number" name="contractEndDays" min="7" max="180" required th:value="${landlord.contractEndDays}">
+                    <span th:text="#{days}">days</span></span>
+            </label>
+        </div>
+        <div class="form-end"><button class="btn btn-primary" th:text="#{btn.save}">Save</button></div>
+    </form>
+
+    <!-- ========== PASSWORD ========== -->
+    <form class="card" method="post" th:action="@{/settings/password}">
+        <h2 th:text="#{auth.changePassword}">Change password</h2>
+        <div class="form-grid">
+            <label class="field full"><span th:text="#{auth.currentPassword}">Current password</span>
+                <input name="currentPassword" type="password" required dir="ltr" autocomplete="current-password"></label>
+            <label class="field"><span th:text="#{auth.newPassword}">New password</span>
+                <input name="newPassword" type="password" required minlength="6" dir="ltr" autocomplete="new-password"></label>
+            <label class="field"><span th:text="#{auth.confirm}">Confirm</span>
+                <input name="confirm" type="password" required minlength="6" dir="ltr" autocomplete="new-password"></label>
+        </div>
+        <div class="form-end"><button class="btn btn-primary" th:text="#{btn.save}">Save</button></div>
+    </form>
+</main>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

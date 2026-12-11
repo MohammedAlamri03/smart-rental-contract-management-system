@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html th:lang="${#locale.language}" th:dir="${#locale.language == 'ar'} ? 'rtl' : 'ltr'" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{layout :: head(#{auth.login}, 'auth')}"></head>
+<body>
+<header th:replace="~{layout :: topbar('login')}"></header>
+
+<main class="auth-page">
+    <!--
+        LOGIN FORM
+        Spring Security reads "username" and "password" from this form (POST /login),
+        checks them, and on success saves the user in the session.
+        th:action adds the hidden CSRF security token.
+    -->
+    <form class="card auth-card" method="post" th:action="@{/login}">
+        <span class="auth-icon"><svg><use href="#i-login"/></svg></span>
+        <h1 th:text="#{auth.login}">Log in</h1>
+        <p class="muted" th:text="#{auth.loginText}">Log in to manage your properties.</p>
+
+        <!-- ?error = wrong username or password.  ?logout = logged out. -->
+        <p class="alert" th:if="${param.error}" th:text="#{auth.wrong}">Wrong username or password.</p>
+        <p class="note" th:if="${param.logout}" th:text="#{auth.loggedOut}">You have logged out.</p>
+
+        <label class="field"><span th:text="#{auth.username}">Username</span>
+            <input name="username" required autofocus autocomplete="username" dir="ltr"></label>
+        <label class="field"><span th:text="#{auth.password}">Password</span>
+            <input name="password" type="password" required autocomplete="current-password" dir="ltr"></label>
+
+        <button class="btn btn-primary big" th:text="#{auth.login}">Log in</button>
+
+        <p class="auth-switch"><span th:text="#{auth.noAccount}">No account?</span>
+            <a class="link" th:href="@{/register}" th:text="#{auth.register}">Create an account</a></p>
+    </form>
+</main>
+
+<th:block th:replace="~{layout :: footer}"></th:block>
+</body>
+</html>

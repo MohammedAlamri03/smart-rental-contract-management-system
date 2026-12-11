@@ -1,0 +1,14 @@
+/* ===== RENT OUT PAGE ===== */
+
+.rent-form { display: grid; gap: 14px; }
+
+/* Step titles with a number */
+.step { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.step span { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 14px; }
+
+/* New tenant / existing tenant */
+.switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: var(--bg); justify-self: start; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch span { display: block; padding: 7px 16px; border-radius: 8px; color: var(--muted); font-weight: 500; cursor: pointer; }
+.switch input:checked + span { background: var(--card); color: var(--text); }
+.switch input:focus-visible + span { outline: 2px solid var(--primary); }
